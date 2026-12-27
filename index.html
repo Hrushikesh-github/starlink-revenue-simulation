@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starlink's maximum revenue</title>
+<meta name="description" content="How much revenue can Starlink broadband earn by 2031? An interactive analysis with a live simulation of every Starlink satellite.">
+<meta property="og:title" content="Starlink's maximum revenue"><meta property="og:description" content="How much revenue can Starlink broadband earn by 2031? An interactive analysis with a live simulation of every Starlink satellite."><meta property="og:url" content="https://hrushikesh-github.github.io/starlink-revenue-simulation/"><meta property="og:type" content="website">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="bar"><div class="in"><a class="me" href="index.html">Starlink's maximum revenue</a><div><a href="index.html" aria-current="page">The analysis</a><a href="about.html">About me</a></div></div></div>
+<header><div class="in hero">
+<div class="intro"><h1>$<span id="h-hi"></span> billion a year is the maximum revenue Starlink broadband can earn from its subscribers</h1>
+<div class="ans"><table class="lv" id="l-tab"></table><p class="note">Subscribers and profit are for homes only, with 15,000 satellites. The revenue in brackets also includes businesses and governments, at the share they have today. India isn't included, as <a href="#out">Starlink isn't available there</a>. Profit is before tax and interest.</p></div>
+<p>Starlink provides internet to homes from satellites, through a small dish. There is a certain cap to the revenue it can achieve, because it has only been given permission for 15,000 of its new generation of satellites, and there is a limit to how many homes they can serve in one place. The question remains: how much revenue can they bring in?</p>
+<p>To answer this, I simulated the Starlink satellites using SGP4, the standard simulation model for satellite orbits, and compared their capacity with the number of homes in each country. Starlink has 13.6 million subscribers today. You can see the numbers for every country <a href="#world">on the map</a>.</p>
+
+<p>I have done a similar analysis for Starlink's service to mobile phones. Its revenue isn't large enough to change the above revenue considerably, and I'm not at liberty to share the numbers.</p>
+<p>This page is a summary. If you would like to know more about any part of it, please email me at <a href="mailto:hrushi.chess@gmail.com">hrushi.chess@gmail.com</a>.</p></div>
+<div class="simbox"><div class="tabs" role="group" aria-label="Pick a view" id="views"><button data-v="globe" aria-pressed="true">Earth view</button><button data-v="map" aria-pressed="false">Map view</button><button data-v="sky" aria-pressed="false">Looking straight up</button></div>
+<div class="stage" id="stage"><canvas id="globe" role="img" aria-label="A globe with Starlink satellites moving around it"></canvas><canvas id="map" hidden role="img" aria-label="A world map with Starlink satellites moving over it"></canvas><canvas id="sky" hidden role="img" aria-label="The satellites above the chosen place"></canvas></div>
+<p class="read"><b id="showing"></b><span><i class="old"></i>Older satellites</span><span><i class="new"></i>V3 satellites</span></p>
+<p class="read"><label for="place">Satellites that can provide internet right now in</label> <select id="place"></select> <b id="use"></b></p>
+<div class="ctl"><button id="play">Pause</button><button class="sp" data-s="1">Real time</button><button class="sp" data-s="60">60×</button><button class="sp" data-s="300">300×</button><span id="clock"></span></div>
+<p class="read small">Simulated live in your browser with SGP4.</p></div>
+<div class="card"><div class="tabs" role="group" aria-label="Pick a chart" id="ctabs"><button data-c="rev">Revenue</button><button data-c="sat">Satellites flying</button><button data-c="cap">Capacity</button><button data-c="home">Subscribers</button><button data-c="prof">Profit</button></div>
+<h2 class="ct" id="c-title"></h2><div class="lg" id="c-lg"></div><div class="ch" id="c-main"></div><p class="note" id="c-note"></p></div>
+</div></header>
+
+<div class="in page"><nav aria-label="Table of contents"><h2>Contents</h2><ul class="first"><li><a href="#world">Map of every country</a></li><li><a href="#example">One country: the United States</a></li></ul><ol>
+<li><a href="#satellites">Parameters of the satellites</a></li><li><a href="#overhead">Satellites overhead</a></li><li><a href="#demand">Demand of one subscriber</a></li><li><a href="#balance">Capacity against demand</a></li><li><a href="#revenue">Maximum revenue</a></li><li><a href="#profit">Maximum profit</a></li><li><a href="#pace">Growth by 2031</a></li></ol>
+<ul><li><a href="#check">Comparison with reported figures</a></li><li><a href="#limits">Limits of this analysis</a></li><li><a href="#sources">Sources</a></li></ul></nav>
+<main>
+<section id="world"><h2>Every country on one map</h2>
+<p>Point at a country, or tap it, to see its numbers for 2031.</p>
+<div class="wbox"><div class="tabs" role="group" aria-label="What the map shows" id="wtabs"><button data-w="0">Maximum revenue</button><button data-w="1">Revenue at today's growth</button><button data-w="2">Satellites above</button></div>
+<p class="note swipe">Swipe the map to see the rest of the world.</p><div class="wrow"><div id="wmap"></div><div id="wread" aria-live="polite"></div></div>
+<div class="lg" id="wkey"></div><p class="note" id="wnote"></p></div>
+<details><summary>See the numbers for every country in a table</summary>
+<p>Type a name to find a country, or choose a column title to sort the table.</p>
+<input type="search" id="wq" placeholder="Find a country" aria-label="Find a country">
+<div class="scroll tall"><table class="num" id="wtab"></table></div>
+</details>
+</section>
+
+<section id="example"><h2>One country from start to finish: the United States</h2>
+<p>This is how I get from homes to revenue for one country in 2031. I repeat the same calculation for every country.</p>
+<div class="scroll"><table class="num ex"><thead><tr><th>United States, 2031</th><th>Maximum</th><th>By the end of 2031, at today's growth</th><th>Explained in</th></tr></thead><tbody>
+<tr><th>Number of homes<small>344.8 million people ÷ 2.49 people in each home</small></th><td data-l="Maximum">138.5 million</td><td data-l="At today's growth">138.5 million</td><td data-l="Explained in"><a href="#balance">Step 4</a></td></tr>
+<tr><th>Satellites above the country at any moment<small>Average over a full day, with 15,000 in orbit</small></th><td data-l="Maximum" id="x-ab"></td><td data-l="At today's growth" id="x-ab2"></td><td data-l="Explained in"><a href="#overhead">Step 2</a></td></tr>
+<tr><th>Starlink subscribers<small>Maximum: up to 87 homes on each km², which is the most the beams can carry. At today's growth: the low and high scenarios in Step 7.</small></th><td data-l="Maximum">67.4 million</td><td data-l="At today's growth" id="x-ps"></td><td data-l="Explained in"><a href="#balance">Step 4</a> and <a href="#pace">Step 7</a></td></tr>
+<tr class="sum"><th>Revenue a year<small>Subscribers × $43 a month × 12 months</small></th><td data-l="Maximum">$34.8 billion</td><td data-l="At today's growth" id="x-pr"></td><td data-l="Explained in"><a href="#revenue">Step 5</a></td></tr>
+</tbody></table></div></section>
+
+<h2 class="top">The approach in seven steps</h2>
+
+<section id="satellites"><h2>Step 1: Parameters of the satellites</h2>
+<p>Three generations of Starlink broadband satellites are in orbit today. One V3 satellite is designed to carry as much data as eleven V2 Mini satellites.</p>
+<p class="note swipe">Swipe the table to see V2 Mini and V3.</p><div class="scroll"><table class="sats"><thead><tr><th></th><th>V1 and V1.5</th><th>V2 Mini</th><th>V3</th></tr></thead><tbody>
+<tr class="pics"><th>What it looks like</th><td id="p1"></td><td id="p2"></td><td id="p3"></td></tr>
+<tr><th>Capacity of one satellite</th><td>About 20 Gbps</td><td>About 90 Gbps</td><td><b>1,000 Gbps</b></td></tr>
+<tr><th>In orbit, 22 December 2026</th><td>3,042</td><td>7,408</td><td>51</td></tr>
+<tr><th>Launched</th><td>2019 to 2023</td><td>2023 onwards</td><td>2026 onwards</td></tr>
+<tr><th>Rocket</th><td>Falcon 9</td><td>Falcon 9</td><td>Starship, up to 60 in each launch</td></tr>
+</tbody></table></div>
+<p class="note">Drawings are based on SpaceX's own picture. See <a href="https://starlink.com/public-files/starlinkProgressReport%5F2025.pdf">the original on page 71 of its 2025 progress report</a>.</p>
+<p>Each satellite lasts about five years, so all the satellites flying today would be replaced by the end of 2031. I assume every replacement is a V3.</p></section>
+
+<section id="overhead"><h2>Step 2: Satellites overhead</h2>
+<div class="two"><div><p>The number of satellites overhead decides how much internet a place can get. In 2031, an average of <b><span id="s-us"></span> satellites</b> would be above the US at any moment, <b><span id="s-ke"></span></b> above Kenya and <b><span id="s-uk"></span></b> above the UK. A home can also use satellites that are beyond its borders, so a home in the UK could use about <b><span id="s-ukr"></span></b> of them.</p>
+<p>The US regulator, the FCC, lists the orbits Starlink can use, but not how many satellites go in each one. I assume more of them go in the orbits that pass over the US and Europe, as those are the main markets.</p></div>
+<figure><img src="img/fcc_shells.png" width="1135" height="627" alt="Extract from the FCC order: 15,000 satellites in shells at 340 km and 53 degrees, 345 km and 48 degrees, 350 km and 38 degrees, 355 km and 43 degrees, 360 km and 96.9 degrees, 365 km and 28 or 32 degrees, 475 km and 28 or 32 degrees, 480 km and 53 degrees, 485 km and 43 degrees"><figcaption>The orbits the FCC allows. Order DA 26-36, page 2, January 2026.</figcaption></figure></div>
+<h3>How I spread the 15,000 satellites</h3><p>The tilt decides how far north and south a satellite travels. A satellite tilted 53° goes as far north as England.</p><div id="c-mix"></div>
+<h3>The path of one satellite</h3><p>Choose an orbit to see the path of one satellite. It goes around the Earth in about an hour and a half.</p>
+<div class="orbit"><div class="tabs" role="group" aria-label="Pick an orbit" id="otabs"></div><div class="opair"><canvas id="oglobe" role="img" aria-label="Globe with the path of one satellite"></canvas><canvas id="omap" role="img" aria-label="World map with the path of one satellite"></canvas></div>
+<p class="read"><span><i class="new"></i>One lap around the Earth</span><span><i class="thin"></i>Path over a full day</span></p><p class="read" id="o-text"></p><button id="oplay">Pause</button></div>
+<h3>Why 15,000 satellites, and why 2031</h3>
+<p>15,000 is the maximum the FCC currently permits for this generation, and all of them must be in orbit by 1 December 2031. Only 51 were in orbit on 22 December 2026, so this needs roughly one Starship launch a week for five years. If the launches run late and the FCC allows more time, the maximum would be the same, but it would be reached later.</p>
+</section>
+
+<section id="demand"><h2>Step 3: Demand of one subscriber</h2>
+<p>One subscriber is one home with a Starlink dish. I assume each one uses 600 GB of data a month. The median American home uses 482 GB (OpenVault), and the average British home uses 663 GB (Ofcom). The satellites need enough capacity for the busiest hour of the day, usually in the evening.</p>
+<ol class="chain"><li><b>600 GB</b>data a subscriber uses each month</li><li><b>19.7 GB</b>data used each day (÷ 30.4 days)</li><li><b>1.38 GB</b>data used in the busiest hour (7%)</li><li><b>3.07 Mbps</b>capacity required for each subscriber</li></ol></section>
+
+<section id="balance"><h2>Step 4: Capacity against demand</h2>
+<p>There are <span id="b-homes"></span> billion homes in the countries I include. If every home subscribed, at 3.07 Mbps each, the total demand would be about <span id="b-dem"></span> Tbps (1 Tbps is 1,000 Gbps). The chart compares this with the capacity of all the Starlink satellites together.</p>
+<figure><h3>From 2028, the satellites' total capacity exceeds the demand of every home</h3><div class="lg"><i class="new"></i>Capacity of all satellites, Tbps <i class="dash"></i>Demand if every home subscribed, <span id="b-dem2"></span> Tbps</div><div class="ch" id="c-bal"></div></figure>
+<p>However, that doesn't mean every home can subscribe. The satellites keep moving, and most of the Earth is ocean.</p>
+<figure><h3>Where the 15,000 satellites are at any moment in 2031</h3><div id="c-where"></div></figure>
+<p>So I compare capacity and demand place by place. There are three limits to how many homes can subscribe.</p>
+<div class="two three"><div class="box a"><h3>Limit 1: Capacity of the beams in cities</h3><p>A satellite sends internet down in beams, and each beam covers about 253 km². Up to eight beams can point at the same area, and together they carry 67.5 Gbps (based on <a href="https://arxiv.org/pdf/2611.06726">Jia et al., 2026</a>).</p><p>At 3.07 Mbps each, that is enough for about 22,000 subscribers, or <b>87 per km²</b>. Most towns and cities have more homes than that.</p></div>
+<div class="box b"><h3>Limit 2: Number of homes in the countryside</h3><p>In the countryside, the satellites can serve every home and still have capacity left. This capacity can't be moved to the cities, because all eight beams there are already full.</p></div>
+<div class="box c"><h3>Limit 3: Number of satellites above a country</h3><p>A satellite can reach any place inside a circle about 1,300 km wide, and shares its capacity between all the homes there. In a few crowded places such as Germany and the Netherlands, there isn't enough capacity for all the homes that the beams would allow.</p></div></div>
+<h3>Are the satellites above the US fully used?</h3>
+<p>No. In 2031, the satellites above the places where Americans live have a capacity of about <span id="u-cap"></span> Tbps, and home subscribers can only use <span id="u-use"></span> Tbps of it. The beams over the cities would be full, and every home in the countryside would already be a subscriber. The rest is available for businesses and governments, for example for planes, ships, farms and the military.</p>
+<div class="split" id="u-bar" role="img"></div>
+<h3 id="kenya">An example: Kenya in 2031</h3>
+<p>Kenya has 56.9 million people and an average of 3.75 people in each home, so it has about 15.2 million homes. The red areas have more than 87 homes per km², so not every home there can subscribe.</p>
+<div class="kenya"><div><canvas id="kmap" role="img" aria-label="Satellites passing over Kenya"></canvas>
+<p class="lg"><i style="background:#f3dfa6"></i>Few homes <i style="background:#e2a32c"></i>More homes <i style="background:#b3321c"></i>Over 87 homes per km²</p></div>
+<div class="kread"><p id="k-text"></p><p class="fig" id="k-n">0</p><p id="k-sub"></p><p class="fig" id="k-h"></p><p>maximum subscribers in 2031, out of 15.2 million homes</p><div class="kbar"><u id="k-bar"></u></div><p class="note">The satellites move at 12 times their real speed.</p></div></div>
+<p>At $9 a month for each subscriber, this would bring in <b>$0.9 billion a year</b>. Across the world, Starlink could have up to <b><span id="b-h31"></span> million subscribers</b> by 2031.</p></section>
+
+<section id="revenue"><h2>Step 5: Maximum revenue</h2>
+<p>I multiply the subscribers by the average amount a home pays for internet each month. SpaceX's prospectus gives one price for each income group, from the research company Omdia:</p>
+<div class="scroll"><table class="num arpu"><thead><tr><th>Income group</th><th>Price a month</th><th>Examples</th></tr></thead><tbody><tr><th>High income</th><td>$43</td><td>US, UK, Germany, Japan</td></tr><tr><th>Upper-middle income</th><td>$16</td><td>Brazil, Indonesia</td></tr><tr><th>Lower-middle and low income</th><td>$9</td><td>Philippines, Nigeria, Kenya</td></tr></tbody></table></div>
+<p>These are prices for any home internet. Starlink's own average is higher today, at $69 a month, but it was $91 in 2024 and SpaceX expects it to keep falling. I keep prices constant.</p>
+<p>The maximum revenue from subscribers in 2031 is <b>$<span id="r-hi"></span> billion a year</b>.</p>
+<figure><h3>The ten countries with the highest maximum revenue in 2031, $bn a year</h3><div id="c-top"></div></figure>
+<h3 id="out">Countries I left out, and what they could add</h3>
+<p>Starlink isn't sold in China, Russia, Iran, North Korea, Belarus and Afghanistan, and I don't expect them to open. It isn't available in India, Turkey, South Africa and Namibia either, but that could change by 2031.</p>
+<div class="scroll"><table class="num" id="i-tab"></table></div>
+<p class="note">Added revenue a year in 2031. The last row also includes Namibia, Turkmenistan and Hong Kong. Some lists show the last two as closed, although I couldn't confirm it.</p>
+<h3>Approximate revenue from businesses and governments</h3>
+<p>Starlink also earns money from airlines, ships, companies and governments. Today this is about $65 for every $100 from homes. If the ratio stays the same, they would add <b>about $<span id="z-hi"></span> billion</b> a year by 2031. This is less certain than the revenue from homes, because it follows today's ratio and not my simulation.</p>
+<div class="scroll"><table class="num"><thead><tr><th>Maximum revenue in 2031</th><th>A year</th></tr></thead><tbody id="z-tab"></tbody></table></div></section>
+
+<section id="profit"><h2>Step 6: Maximum profit</h2>
+<p>I take away two costs from the subscriber revenue. Running the service costs $39 of every $100 earned, as it did in the first nine months of 2026. Around 3,500 new satellites are needed in 2031, and I estimate each one costs $3.1 million to build and launch.</p>
+<div class="scroll"><table class="num"><thead><tr><th>In 2031</th><th>A year</th></tr></thead><tbody id="p-tab"></tbody></table></div>
+<p class="note">Before tax and interest. Profit from businesses and governments isn't included.</p>
+</section>
+
+<section id="pace"><h2>Step 7: How far can Starlink grow by 2031?</h2>
+<p>Starlink had 13.6 million subscribers in September 2026, against 7.2 million a year earlier. I use two scenarios for how fast it could grow from here.</p>
+<h3>Low scenario: the same number of new subscribers each year</h3>
+<p>Starlink gained 6.4 million subscribers in the last year. If it gains the same number every year, it will have about <b><span id="p-lo"></span> million</b> by the end of 2031.</p>
+<h3>High scenario: every country grows like the ones I can measure</h3>
+<p>Some countries publish how many Starlink subscribers they have, which shows what share of homes joins in one year.</p>
+<p class="note swipe">Swipe the table to see all columns.</p><div class="scroll"><table class="num" id="g-tab"></table></div>
+<p>Starlink is growing much faster in richer countries, so each income group has its own pace: <b><span id="p-h"></span>%</b> of homes a year in high-income countries, <b><span id="p-u"></span>%</b> in upper-middle-income countries, and <b><span id="p-l"></span>%</b> in the others. If this continues, Starlink will have about <b><span id="p-hi"></span> million</b> subscribers by the end of 2031.</p>
+<h3>What this means for profit</h3>
+<p>With 15,000 satellites, the profit from homes would be between <b><span id="p-plo"></span></b> and <b><span id="p-phi"></span></b> a year in 2031. In the low scenario, homes alone would only just pay for the satellites, so revenue from businesses and governments would matter a lot.</p>
+<p>The high scenario depends on only five countries, and mostly on Australia. Growth could slow down once the homes that need Starlink most have joined.</p></section>
+
+<section id="check"><h2>Comparison with reported figures</h2><p>I compared my approach with what SpaceX and Starlink have reported so far.</p>
+<div class="scroll"><table class="num"><thead><tr><th></th><th>Reported</th><th>My approach</th></tr></thead><tbody><tr><th>Consumer revenue in 2025</th><td>$7.2 billion</td><td>$6.5 to $8.0 billion</td></tr><tr><th>Capacity launched by July 2025</th><td>About 450 Tbps</td><td>381 to 439 Tbps</td></tr></tbody></table></div>
+<p class="note">The lower revenue is from subscriptions only, and the higher one adds all dish sales. I also followed the real satellites for a full day above ten places in the US, and my method counts at most 7% more satellites than there really were.</p></section>
+
+<section id="limits"><h2>Limits of this analysis</h2><ul>
+<li><b>Eight beams:</b> so far only the US allows eight beams on one area. If other countries deny this permission, the maximum falls from $170 billion to $108 billion.</li>
+<li><b>Size of a beam:</b> I assume 253 km², as SpaceX hasn't published it. At 160 km² the maximum is $193 billion, and at 450 km² it is $136 billion.</li>
+<li><b>Where satellites send their capacity:</b> I assume only to places with homes. If they spread it evenly, including over the sea, the maximum is $117 billion.</li>
+<li><b>Cost of a satellite:</b> if it is $4.0 million and not $3.1 million, each profit on this page is about $3 billion lower.</li>
+<li><b>Countries:</b> Starlink isn't sold yet in some countries I include, such as Saudi Arabia, Thailand, Ethiopia and Pakistan. I assume they open by 2031.</li></ul></section>
+
+<section id="sources"><h2>Sources</h2>
+<ol class="src">
+<li>Satellite positions: <a href="https://celestrak.org">CelesTrak</a>, 22 December 2026. D2D satellites are left out.</li>
+<li>V3 capacity, satellites in each launch, satellite life, home internet prices (from Omdia) and past revenue: <a href="https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm">SpaceX prospectus</a>, June 2026. Latest subscribers, revenue and running costs: SpaceX results, Q3 2026. Running costs leave out depreciation, as I count the satellites separately.</li>
+<li>Cost of a V3 satellite: my estimate, from press estimates of $0.5 to $1 million for a V2 Mini, the fall in cost that SpaceX expects, and $18.5 million for each Starship launch.</li>
+<li>V2 Mini capacity: <a href="https://starlink.com/public-files/starlinkProgressReport%5F2025.pdf">Starlink progress report 2025</a>. Capacity launched: <a href="https://starlink.com/updates/network-update">Starlink network update</a>, July 2025. V1 capacity: press reports.</li>
+<li>Number of satellites, orbits, deadlines and beams: FCC order DA 26-36, January 2026.</li>
+<li>Spectrum: <a href="https://conferences.sigcomm.org/hotnets/2025/papers/hotnets25-final35.pdf">Woo and others, 2025</a>. Loss from overlapping beams: <a href="https://arxiv.org/pdf/2611.06726">Jia and others, 2026</a>. The ground grid is discussed in the first paper, and 253 km² is the average hexagon at H3 resolution 5.</li>
+<li>Starlink subscribers by country: Australia, <a href="https://www.accc.gov.au/system/files/communications-market-report-2025-26.pdf">ACCC Communications market report 2025-26</a>, page 31; Chile, Subtel, reported by <a href="https://www.latercera.com/pulso/noticia/el-internet-satelital-de-elon-musk-ya-supera-los-150-mil-clientes-en-chile/">La Tercera</a>; Brazil, Anatel, reported by <a href="https://exame.com/tecnologia/starlink-pede-a-anatel-novas-frequencias-de-banda-o-que-muda-para-quem-usa-a-internet-de-musk/">Exame</a> and <a href="https://businessupturn.com/technology/starlink-reportedly-passes-ne-million-broadband-connections-in-brazil/">Business Upturn</a>; Kenya, Communications Authority, reported by <a href="https://tech-ish.com/2026/09/25/starlink-passes-27000-subscribers-in-kenya-and-holds-99-7-of-satellite-internet/">Tech-ish</a>; Nigeria, NCC, reported by <a href="https://www.okaynews.com/starlink-nigeria-isp-subscribers-ncc-q3-2026/">Okay News</a>.</li>
+<li>Data use: Ofcom 2026 and OpenVault Q2 2026. The 7% busiest hour is my assumption.</li>
+<li>Homes, towns and cities: GHSL, WorldPop, UN 2022 (people in each home).</li></ol>
+<div class="ask"><p><b>This is a personal project, and I would like your opinion.</b> How would you rate it? Would you consider hiring me for any position based on this work? I am an incoming MBA student. Please email me at <a href="mailto:hrushi.chess@gmail.com">hrushi.chess@gmail.com</a>, or read more <a href="about.html">about me</a>.</p></div></section>
+</main></div><div id="tip" role="status"></div>
+<script src="lib/satellite.min.js"></script><script src="lib/topojson.min.js"></script><script src="data/sats.js"></script><script src="data/land.js"></script><script src="data/kenya.js"></script><script src="data/results.js"></script><script src="data/world.js"></script><script src="report.js"></script><script src="app.js"></script><script src="orbit.js"></script><script src="world.js"></script>
+</body></html>

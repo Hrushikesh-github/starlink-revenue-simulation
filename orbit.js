@@ -1,0 +1,33 @@
+'use strict';
+{ // the path of one satellite in each of the six orbits, on a globe and on a flat map, flown with SGP4
+const OR = [['340_53', 340, 53], ['345_48', 345, 48], ['355_43', 355, 43], ['360_97', 360, 96.9], ['350_38', 350, 38], ['350_30', 350, 30]].map(([k, alt, inc]) => ({ k, alt, inc, top: Math.min(inc, 180 - inc), name: inc > 90 ? `${alt} km, over the poles` : `${alt} km, tilted ${inc}°` }));
+const AS = { 53: 'as far north as England, and as far south as the tip of South America', 48: 'as far north as Paris, and as far south as the south of Argentina', 43: 'as far north as the south of France, and as far south as Tasmania', 38: 'as far north as the south of Spain, and as far south as Melbourne', 30: 'as far north as Cairo, and as far south as Durban' };
+const g = $('oglobe'), tb = $('otabs'), START = Date.now(), TILT = 22 * RAD; let cur = OR[0], el = 0, on = false, go = !matchMedia('(prefers-reduced-motion: reduce)').matches, lon0 = -30, grab = null, tex = null, px = null;
+const tpx = (() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 600; c.getContext('2d').drawImage(base, 0, 0, 1200, 600); return c.getContext('2d').getImageData(0, 0, 1200, 600).data; })();
+// the path over a day, a point every 30 seconds: latitude, longitude
+function path(o) { if (o.pts) return o; const rec = entry(6378.137 + o.alt, o.inc, 0, 0), p = []; o.lap = 2 * Math.PI * Math.sqrt((6378.137 + o.alt) ** 3 / MU) / 30; for (let i = 0; i <= 2880; i++) { const d = new Date(START + i * 30000), e = satellite.propagate(rec, d).position, s = satellite.gstime(d), x = Math.cos(s) * e.x + Math.sin(s) * e.y, y = Math.cos(s) * e.y - Math.sin(s) * e.x; p.push([Math.atan2(e.z, Math.hypot(x, y) * (1 - E2)) / RAD, Math.atan2(y, x) / RAD]); } o.pts = p; return o; }
+const spot = (o, i) => { const k = Math.floor(i), f = i - k, a = o.pts[k], b = o.pts[Math.min(k + 1, 2880)]; let d = b[1] - a[1]; if (d > 180) d -= 360; if (d < -180) d += 360; return [a[0] + (b[0] - a[0]) * f, a[1] + d * f]; };
+function line(x, pts, P, jump) { x.beginPath(); let l = null; pts.forEach(q => { const p = P(q); if (!p) { l = null; return; } l && Math.abs(p[0] - l[0]) < jump ? x.lineTo(...p) : x.moveTo(...p); l = p; }); x.stroke(); }
+function sat(x, a, b) { x.fillStyle = '#fff'; x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); x.fillStyle = SUN; x.beginPath(); x.arc(a, b, 4, 0, 7); x.fill(); }
+function draw() {
+  if (!$('omap').clientWidth) return;
+  const o = path(cur), i0 = Math.floor(el), lap = o.pts.slice(Math.max(0, i0 - Math.round(o.lap)), i0 + 1), now1 = spot(o, el); lap.push(now1);
+  { const [x, w, h] = fit('omap', .5), X = a => (a + 180) / 360 * w, Y = a => (90 - a) / 180 * h, P = q => [X((q[1] + 540) % 360 - 180), Y(q[0])]; x.drawImage(base, 0, 0, w, h);
+    x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = 1; line(x, o.pts, P, w / 2);
+    x.strokeStyle = CREAM; x.setLineDash([5, 5]); for (const s of [1, -1]) { x.beginPath(); x.moveTo(0, Y(s * o.top)); x.lineTo(w, Y(s * o.top)); x.stroke(); } x.setLineDash([]);
+    x.strokeStyle = SUN; x.lineWidth = 3; line(x, lap, P, w / 2); sat(x, ...P(now1));
+    x.font = '600 14px Archivo,system-ui'; x.textAlign = 'left'; x.textBaseline = 'middle'; for (const s of [1, -1]) { const v = `${Math.round(o.top)}° ${s > 0 ? 'north' : 'south'}`, m = x.measureText(v).width; x.fillStyle = '#0c0c0c'; x.fillRect(6, Y(s * o.top) - 10, m + 10, 20); x.fillStyle = CREAM; x.fillText(v, 11, Y(s * o.top) + 1); } }
+  { const [x, w, h] = fit('oglobe', 1), rr = w * .44, c = w / 2, n = Math.min(520, Math.round(rr * 2 * Math.min(devicePixelRatio || 1, 1.5)));
+    if (!px || px.n !== n) { px = { n, at: new Int32Array(n * n), sh: new Float32Array(n * n) }; tex = document.createElement('canvas'); tex.width = tex.height = n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = (i + .5) / n * 2 - 1, b = 1 - (j + .5) / n * 2, z2 = 1 - a * a - b * b, k = j * n + i; if (z2 < 0) { px.at[k] = -1; continue; } const z = Math.sqrt(z2), sy = b * Math.cos(TILT) + z * Math.sin(TILT), zz = z * Math.cos(TILT) - b * Math.sin(TILT); px.at[k] = Math.min(599, Math.floor((90 - Math.asin(sy) / RAD) / 180 * 600)) * 1200 + Math.floor(((Math.atan2(a, zz) / RAD + 360) % 360) / 360 * 1200) % 1200; px.sh[k] = .75 + .45 * z; } px.lon = null; }
+    if (px.lon !== lon0) { px.lon = lon0; const b = tex.getContext('2d'), im = b.createImageData(n, n), sh = Math.floor((((lon0 + 180) % 360 + 360) % 360) / 360 * 1200); for (let k = 0; k < n * n; k++) { const q = px.at[k]; if (q < 0) continue; const r = Math.floor(q / 1200) * 1200, s = 4 * (r + (q - r + sh) % 1200); for (let m = 0; m < 3; m++) im.data[4 * k + m] = tpx[s + m] * px.sh[k]; im.data[4 * k + 3] = 255; } b.putImageData(im, 0, 0); }
+    x.drawImage(tex, c - rr, c - rr, 2 * rr, 2 * rr); const R1 = rr * (1 + cur.alt / 6378), prj = q => { const la = q[0] * RAD, d = (q[1] - lon0) * RAD, a = Math.cos(la) * Math.sin(d), y = Math.sin(la), z = Math.cos(la) * Math.cos(d), u = y * Math.cos(TILT) - z * Math.sin(TILT), v = z * Math.cos(TILT) + y * Math.sin(TILT); return [c + R1 * a, c - R1 * u, v > 0 || Math.hypot(a, u) * R1 > rr]; }, P = q => { const p = prj(q); return p[2] ? p : null; };
+    x.strokeStyle = 'rgba(255,255,255,.25)'; x.lineWidth = 1; line(x, o.pts, P, w); x.strokeStyle = SUN; x.lineWidth = 3; line(x, lap, P, w); const p = P(now1); if (p) sat(x, p[0], p[1]); }
+}
+function set(o) { cur = o; path(o); el = go ? Math.round(o.lap * .55) : Math.round(o.lap); tb.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', OR[i] === o)); $('o-text').textContent = o.inc > 90 ? 'This satellite passes close to both poles, so it can serve places like Alaska and northern Norway.' : `This satellite goes ${AS[o.inc]}.`; draw(); }
+OR.forEach(o => { const b = document.createElement('button'); b.textContent = o.name; b.onclick = () => set(o); tb.append(b); });
+const lab = () => { $('oplay').textContent = go ? 'Pause' : 'Play'; }; $('oplay').onclick = () => { go = !go; lab(); }; lab();
+g.onpointerdown = e => { grab = [e.clientX, lon0]; g.setPointerCapture(e.pointerId); }; g.onpointermove = e => { if (grab) { lon0 = grab[1] - (e.clientX - grab[0]) * .5; draw(); } }; g.onpointerup = g.onpointercancel = () => { grab = null; };
+new IntersectionObserver(es => es.forEach(e => { on = e.isIntersecting; })).observe(document.querySelector('.orbit')); new ResizeObserver(draw).observe($('omap'));
+let last = null; const step = ts => { const dt = last === null ? 0 : Math.min(ts - last, 100); last = ts; if (on && go) { el += dt / 1000 * 13; if (el >= 2880) el = 0; draw(); } requestAnimationFrame(step); };
+set(OR[0]); document.fonts?.ready.then(draw); requestAnimationFrame(step);
+}
