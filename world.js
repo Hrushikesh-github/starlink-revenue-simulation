@@ -1,5 +1,5 @@
 'use strict';
-{ // map and table of every country
+{ // map of every country
 const $ = i => document.getElementById(i), A = RESULTS.all, SIX = new Set(RESULTS.six), W = WORLD, BLOCK = { CHN: 'China', RUS: 'Russia', IRN: 'Iran', PRK: 'North Korea', BLR: 'Belarus', AFG: 'Afghanistan' };
 const NODATA = { TWN: 'Taiwan', ESH: 'Western Sahara', XKX: 'Kosovo', FLK: 'Falkland Islands', ATF: 'French Southern Territories' }, C = ['#fbe7ae', '#f7c948', '#e89a12', '#b3621a', '#6b3410'];
 const VIEW = [
@@ -10,7 +10,7 @@ const num = v => v < .05 && v > 0 ? 'under 0.1' : v < 10 ? v.toFixed(1) : Math.r
 const amt = v => v < .001 ? 'under $1 million' : v < .0995 ? `$${Math.round(v * 1000)} million` : `$${v.toFixed(1)} billion`, ppl = v => v < .001 ? 'under 1,000' : v < .0995 ? (Math.round(v * 1000) * 1000).toLocaleString('en-US') : `${v.toFixed(1)} million`;
 const two = (a, b, f) => { const x = f(a), y = f(b), u = / (million|billion)$/, m = x.match(u), n = y.match(u); return x === y ? x : `${m && n && m[0] === n[0] && !x.startsWith('under') ? x.replace(u, '') : x} to ${y}`; };
 let view = 0, pick = 'USA';
-$('wmap').innerHTML = `<svg viewBox="95 0 890 ${W.h}" role="img" aria-label="World map of Starlink's maximum revenue by country. The same numbers are in the table below."><defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e9e5d9"/><rect width="2.4" height="6" fill="#b9b2a0"/></pattern></defs>${Object.entries(W.d).map(([i, d]) => `<path data-i="${i}" d="${d}"/>`).join('')}<path id="wsel" fill="none"/></svg>`;
+$('wmap').innerHTML = `<svg viewBox="95 0 890 ${W.h}" role="img" aria-label="World map of Starlink's maximum revenue by country."><defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e9e5d9"/><rect width="2.4" height="6" fill="#b9b2a0"/></pattern></defs>${Object.entries(W.d).map(([i, d]) => `<path data-i="${i}" d="${d}"/>`).join('')}<path id="wsel" fill="none"/></svg>`;
 const paths = [...$('wmap').querySelectorAll('path[data-i]')];
 function read(i) {
   const c = A[i], line = (t, v) => `<div><span>${t}</span><b>${v}</b></div>`; let s;
@@ -26,12 +26,5 @@ function paint() {
 $('wtabs').onclick = e => { const w = e.target.dataset.w; if (w) { view = +w; paint(); } };
 $('wmap').onclick = e => { const i = e.target.dataset.i; if (i) { pick = i; read(i); } };
 $('wmap').onpointermove = e => { if (e.pointerType === 'mouse' && e.target.dataset.i) read(e.target.dataset.i); }; $('wmap').onpointerleave = () => read(pick);
-const COL = [['Country', c => c[0]], ['Homes, millions', c => c[1]], ['Maximum subscribers, millions', c => c[4]], ['Maximum revenue, $bn a year', c => c[6]], ["Revenue at today's growth, $bn a year", c => c[16] ?? -1], ['Satellites above', c => c[11]]];
-let by = 3, up = false;
-function table() {
-  const q = $('wq').value.trim().toLowerCase(), f = COL[by][1], R = Object.entries(A).filter(([, c]) => c[0].toLowerCase().includes(q)).sort(([, a], [, b]) => { const x = f(a), y = f(b); return (typeof x === 'string' ? x.localeCompare(y) : x - y) * (up ? 1 : -1); });
-  $('wtab').innerHTML = `<thead><tr>${COL.map((c, i) => `<th aria-sort="${i === by ? (up ? 'ascending' : 'descending') : 'none'}"><button data-c="${i}">${c[0]}${i === by ? (up ? ' ↑' : ' ↓') : ''}</button></th>`).join('')}</tr></thead><tbody>` + (R.map(([i, c]) => `<tr data-i="${i}"><th>${c[0]}${SIX.has(i) ? '<small>not in the totals</small>' : ''}</th><td>${num(c[1])}</td><td>${rng(c[3], c[4])}</td><td>${rng(c[5], c[6])}</td><td>${c[13] == null ? '–' : two(c[15], c[16], v => v < .005 ? 'under 0.01' : v < .0995 ? v.toFixed(2) : v.toFixed(1))}</td><td>${num(c[11])}</td></tr>`).join('') || '<tr><td colspan="6">No country with that name.</td></tr>') + '</tbody>';
-}
-$('wtab').onclick = e => { const b = e.target.closest('button'); if (b) { const n = +b.dataset.c; up = n === by ? !up : n === 0; by = n; table(); $('wtab').querySelector(`[data-c="${n}"]`).focus(); } };
-$('wq').oninput = table; paint(); read(pick); table();
+paint(); read(pick);
 }
